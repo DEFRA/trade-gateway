@@ -44,7 +44,7 @@ jobs:
           docker compose up -d --build
           dotnet test --filter "Category=IntegrationTests"
       - name: Build and Publish
-        uses: DEFRA/cdp-build-action/build@4ab1468825e6361dc8503863359ca38d7234153d
+        uses: DEFRA/cdp-build-action/build@93f1ab34aafe1d7349c33e83b30c1a03e8e455fd
         with:
           github-token: "${{ env.GITHUB_TOKEN }}"
       - name: Pack NuGets
