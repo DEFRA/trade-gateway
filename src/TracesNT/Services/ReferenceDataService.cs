@@ -62,7 +62,7 @@ namespace TracesNT.Services
                     && ex.Message.Equals("Invalid classification tree ID", StringComparison.InvariantCultureIgnoreCase)
                 )
             {
-                logger.LogWarning(ex, "Classification tree not found for treeId '{TreeId}'", treeId);
+                logger.LogInformation(ex, "Classification tree not found for treeId '{TreeId}'", treeId);
                 return null;
             }
             catch (FaultException ex) when (ex.Code.IsSenderFault)
@@ -106,7 +106,7 @@ namespace TracesNT.Services
             }
             catch (FaultException<NodeNotFoundExceptionType> ex)
             {
-                logger.LogWarning(
+                logger.LogInformation(
                     ex,
                     "Node not found for treeId '{TreeId}' and path '{Path}' for languageCode '{LanguageCode}'",
                     treeId,

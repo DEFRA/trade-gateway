@@ -30,7 +30,7 @@ public class GlobalExceptionHandler(
         if (statusCode >= 500)
             logger.LogError(exception, "Unhandled exception resulted in {StatusCode}", statusCode);
         else
-            logger.LogWarning(exception, "Request resulted in {StatusCode}", statusCode);
+            logger.LogInformation(exception, "Request resulted in {StatusCode}", statusCode);
 
         httpContext.Response.StatusCode = statusCode;
         return await problemDetailsService.TryWriteAsync(
