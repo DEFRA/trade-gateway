@@ -55,14 +55,14 @@ public class ScanResultsHandler(
             )
         )
         {
-            logger.LogWarning("Scan results callback without attachment metadata ignored");
+            logger.LogInformation("Scan results callback without attachment metadata ignored");
             return ScanResultsOutcome.Invalid;
         }
 
         var record = await repository.Get(ChedAttachmentEntity.CreateId(chedId, attachmentId), cancellationToken);
         if (record?.CallbackToken is null || !TokensMatch(record.CallbackToken, token))
         {
-            logger.LogWarning(
+            logger.LogInformation(
                 "Scan results callback for unknown or superseded upload of CHED attachment {ChedId} - {AttachmentId}",
                 chedId,
                 attachmentId
@@ -85,7 +85,7 @@ public class ScanResultsHandler(
         {
             record.Status = ChedAttachmentStatus.Failed;
             record.Error = AttachmentFailureCodes.ContentNotAllowed(record.ContentType, detected, now);
-            logger.LogWarning(
+            logger.LogInformation(
                 "CHED attachment {Id} was declared {ContentType} but its content is {Detected}",
                 record.Id,
                 record.ContentType,
@@ -105,7 +105,7 @@ public class ScanResultsHandler(
         {
             record.Status = ChedAttachmentStatus.Failed;
             record.Error = AttachmentFailureCodes.ScanRejected(file.ErrorCode, file.ErrorMessage, now);
-            logger.LogWarning(
+            logger.LogInformation(
                 "CHED attachment {Id} was rejected by the uploader with {UploaderCode}, recorded as {Code}: {Message}",
                 record.Id,
                 file.ErrorCode,

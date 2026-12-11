@@ -31,12 +31,12 @@ namespace TracesNT.Services
             }
             catch (FaultException<DocomCertificateNotFoundExceptionType> ex)
             {
-                logger.LogWarning(ex, "DOCOM certificate not found {Id}", id);
+                logger.LogInformation(ex, "DOCOM certificate not found {Id}", id);
                 return null;
             }
             catch (FaultException<DocomCertificatePermissionDeniedExceptionType> ex)
             {
-                logger.LogWarning(ex, "Permission denied for DOCOM certificate {Id}", id);
+                logger.LogInformation(ex, "Permission denied for DOCOM certificate {Id}", id);
                 throw new PermissionDeniedException(id, ex);
             }
             catch (FaultException ex)

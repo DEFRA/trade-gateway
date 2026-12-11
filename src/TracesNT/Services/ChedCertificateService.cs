@@ -51,12 +51,12 @@ namespace TracesNT.Services
             }
             catch (FaultException<ChedCertificateNotFoundExceptionType> ex)
             {
-                logger.LogWarning(ex, "CHED certificate not found {Id}", id);
+                logger.LogInformation(ex, "CHED certificate not found {Id}", id);
                 return null;
             }
             catch (FaultException<ChedCertificatePermissionDeniedExceptionType> ex)
             {
-                logger.LogWarning(ex, "Permission denied for CHED certificate {Id}", id);
+                logger.LogInformation(ex, "Permission denied for CHED certificate {Id}", id);
                 throw new PermissionDeniedException(id, ex);
             }
             catch (FaultException ex)
@@ -96,12 +96,17 @@ namespace TracesNT.Services
             }
             catch (FaultException<CertificateAttachmentNotFoundExceptionType> ex)
             {
-                logger.LogWarning(ex, "CHED certificate attachment not found {Id} - {AttachmentId}", id, attachmentId);
+                logger.LogInformation(
+                    ex,
+                    "CHED certificate attachment not found {Id} - {AttachmentId}",
+                    id,
+                    attachmentId
+                );
                 return null;
             }
             catch (FaultException<PermissionDeniedExceptionType> ex)
             {
-                logger.LogWarning(
+                logger.LogInformation(
                     ex,
                     "Permission denied for CHED certificate attachment {Id} - {AttachmentId}",
                     id,

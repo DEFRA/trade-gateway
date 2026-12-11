@@ -50,7 +50,7 @@ public sealed class AttachmentFailureRecorder : IAttachmentFailureRecorder
 
     public void Record(ChedAttachmentEntity record, AttachmentError error, AttachmentFailureStage stage)
     {
-        _logger.LogWarning(
+        _logger.LogInformation(
             "CHED attachment {Id} request failed at {Stage} with {FailureCode} ({FailureReason}) from {FailureSource}, "
                 + "retriable {Retriable}, attempt {Attempts}: {Detail}",
             record.Id,

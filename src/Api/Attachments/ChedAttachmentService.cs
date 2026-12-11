@@ -92,7 +92,7 @@ public class ChedAttachmentService(
                 // (the consumer died mid-download, or the scan callback never came), so ask again.
                 if (IsStuck(record))
                 {
-                    logger.LogWarning(
+                    logger.LogInformation(
                         "CHED attachment {Id} has been {Status} since {UpdatedAt}; requesting it again",
                         record.Id,
                         record.Status,
@@ -123,7 +123,7 @@ public class ChedAttachmentService(
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             // Not recorded: the file is stored, the bucket just could not be read this time.
-            logger.LogWarning(ex, "Could not read CHED attachment {Id} from {Bucket}", record.Id, record.S3Bucket);
+            logger.LogInformation(ex, "Could not read CHED attachment {Id} from {Bucket}", record.Id, record.S3Bucket);
             var error = AttachmentFailureCodes.FromException(ex, Now);
             failureRecorder.Record(record, error, AttachmentFailureStage.Retrieval);
             return new ChedAttachmentLookup.Failed(record, error);
@@ -132,7 +132,7 @@ public class ChedAttachmentService(
         if (file is not null)
             return new ChedAttachmentLookup.Ready(record, file);
 
-        logger.LogWarning(
+        logger.LogInformation(
             "CHED attachment {Id} is recorded as available but {Bucket}/{Key} is missing; downloading again",
             record.Id,
             record.S3Bucket,

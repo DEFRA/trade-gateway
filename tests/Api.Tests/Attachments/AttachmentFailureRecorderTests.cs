@@ -77,14 +77,14 @@ public sealed class AttachmentFailureRecorderTests : IDisposable
     }
 
     [Fact]
-    public void Record_LogsAWarningWithTheFailureDetails()
+    public void Record_LogsTheFailureDetails()
     {
         var error = AttachmentFailureCodes.ScanRejected("FILE_VIRUS", "The selected file contains a virus", Now);
 
         _recorder.Record(Record(), error, AttachmentFailureStage.Scan);
 
         var log = Assert.Single(_logger.Collector.GetSnapshot());
-        Assert.Equal(LogLevel.Warning, log.Level);
+        Assert.Equal(LogLevel.Information, log.Level);
         var state = log.StructuredState!.ToDictionary(kv => kv.Key, kv => kv.Value);
         Assert.Equal("CHEDA.GB.2026.0000001/7", state["Id"]);
         Assert.Equal("Scan", state["Stage"]);

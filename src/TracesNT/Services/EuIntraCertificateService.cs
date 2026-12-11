@@ -42,12 +42,12 @@ namespace TracesNT.Services
             }
             catch (FaultException<EuIntraCertificateNotFoundExceptionType> ex)
             {
-                logger.LogWarning(ex, "Certificate not found {Id}", id);
+                logger.LogInformation(ex, "Certificate not found {Id}", id);
                 return null;
             }
             catch (FaultException<EuIntraCertificatePermissionDeniedExceptionType> ex)
             {
-                logger.LogWarning(ex, "Permission denied for certificate {Id}", id);
+                logger.LogInformation(ex, "Permission denied for certificate {Id}", id);
                 throw new PermissionDeniedException(id, ex);
             }
             catch (FaultException ex)

@@ -404,7 +404,7 @@ public static class CustomsChedQuantityEndpoints
     {
         loggerFactory
             .CreateLogger(typeof(CustomsChedQuantityEndpoints).FullName!)
-            .LogWarning(
+            .LogInformation(
                 "TracesNT refused reservation of CHED {ChedId} against declaration {Mrn}: {FailureReason}",
                 chedId,
                 mrn,
