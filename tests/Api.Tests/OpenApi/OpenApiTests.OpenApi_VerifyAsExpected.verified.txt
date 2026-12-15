@@ -67,8 +67,8 @@
               }
             }
           },
-          404: {
-            description: Not Found,
+          403: {
+            description: Forbidden,
             content: {
               application/problem+json: {
                 schema: {
@@ -77,8 +77,8 @@
               }
             }
           },
-          403: {
-            description: Forbidden,
+          404: {
+            description: Not Found,
             content: {
               application/problem+json: {
                 schema: {
@@ -1319,8 +1319,8 @@ A failed download has status Failed and a failure with its code, reason and whet
               }
             }
           },
-          404: {
-            description: Not Found,
+          403: {
+            description: Forbidden,
             content: {
               application/problem+json: {
                 schema: {
@@ -1329,8 +1329,8 @@ A failed download has status Failed and a failure with its code, reason and whet
               }
             }
           },
-          403: {
-            description: Forbidden,
+          404: {
+            description: Not Found,
             content: {
               application/problem+json: {
                 schema: {
@@ -1411,8 +1411,8 @@ A failed download has status Failed and a failure with its code, reason and whet
               }
             }
           },
-          404: {
-            description: Not Found,
+          403: {
+            description: Forbidden,
             content: {
               application/problem+json: {
                 schema: {
@@ -1421,8 +1421,8 @@ A failed download has status Failed and a failure with its code, reason and whet
               }
             }
           },
-          403: {
-            description: Forbidden,
+          404: {
+            description: Not Found,
             content: {
               application/problem+json: {
                 schema: {
