@@ -128,7 +128,9 @@ public class TracesNtCredentialsTests(TradeGatewayWebApplicationFactory factory)
 
         var act = () => provider.GetRequiredService<IAsyncStartupValidator>().ValidateAsync();
 
-        (await act.Should().ThrowAsync<OptionsValidationException>()).Which.OptionsName.Should().Be(TracesNtCredentialKeys.Customs);
+        (await act.Should().ThrowAsync<OptionsValidationException>())
+            .Which.OptionsName.Should()
+            .Be(TracesNtCredentialKeys.Customs);
     }
 
     private async Task<UsernameToken> CaptureUsernameToken<TClient>(string servicePath, Func<TClient, Task> send)

@@ -4,7 +4,7 @@ Generates strongly-typed C# `record` classes from JSON Schema files. Designed fo
 
 ## Requirements
 
-- .NET 10 SDK
+- .NET 11 SDK
 
 ## Usage
 
