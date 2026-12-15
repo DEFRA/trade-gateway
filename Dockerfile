@@ -1,5 +1,5 @@
 ﻿# Base dotnet image
-FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:11.0.1 AS base
 WORKDIR /app
 EXPOSE 80
 EXPOSE 443
@@ -11,6 +11,11 @@ RUN apt update && \
     apt install curl -y && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
+
+# Remove Pebble (unused service manager in the Ubuntu base image) whose embedded
+# Go stdlib is flagged as vulnerable. Not managed by dpkg, so apt can't patch it.
+RUN rm -f /usr/bin/pebble && \
+    rm -rf /var/lib/pebble
 
 # Build stage image
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
