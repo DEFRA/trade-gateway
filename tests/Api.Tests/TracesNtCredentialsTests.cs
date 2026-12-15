@@ -104,7 +104,7 @@ public class TracesNtCredentialsTests(TradeGatewayWebApplicationFactory factory)
     }
 
     [Fact]
-    public void MissingCredentials_FailStartupValidation()
+    public async Task MissingCredentials_FailStartupValidation()
     {
         // Exercises the real registration used by Program.cs. A second WebApplicationFactory cannot
         // be started in-process — Program.cs registers the MONGODB-AWS SASL mechanism globally — so
@@ -126,9 +126,9 @@ public class TracesNtCredentialsTests(TradeGatewayWebApplicationFactory factory)
 
         var provider = new ServiceCollection().AddTracesNtCredentials(configuration).BuildServiceProvider();
 
-        var act = () => provider.GetRequiredService<IStartupValidator>().Validate();
+        var act = () => provider.GetRequiredService<IAsyncStartupValidator>().ValidateAsync();
 
-        act.Should().Throw<OptionsValidationException>().Which.OptionsName.Should().Be(TracesNtCredentialKeys.Customs);
+        (await act.Should().ThrowAsync<OptionsValidationException>()).Which.OptionsName.Should().Be(TracesNtCredentialKeys.Customs);
     }
 
     private async Task<UsernameToken> CaptureUsernameToken<TClient>(string servicePath, Func<TClient, Task> send)
