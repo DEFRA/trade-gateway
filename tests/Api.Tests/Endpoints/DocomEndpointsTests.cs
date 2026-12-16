@@ -1,5 +1,7 @@
 using System.Net;
+using Api.Contract;
 using Refit;
+using Trade.Gateway.Api.Contract.Certificate;
 using WireMock.ResponseBuilders;
 
 namespace Api.Tests.Endpoints;
@@ -8,6 +10,7 @@ namespace Api.Tests.Endpoints;
 public class DocomEndpointsTests(TradeGatewayWebApplicationFactory factory)
 {
     private const string GetDocomCertificateSoapAction = "\"getDocomCertificate\"";
+    private const string FindDocomCertificateSoapAction = "\"findDocomCertificate\"";
 
     [Fact]
     public async Task Get_ReturnsMappedDefraUNVTDDOCOMProfile()
@@ -199,6 +202,127 @@ public class DocomEndpointsTests(TradeGatewayWebApplicationFactory factory)
         var response = await client.GetDocomCertification("FORBIDDEN", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal("application/problem+json", response.ContentHeaders?.ContentType?.MediaType);
+    }
+
+    [Fact]
+    public async Task Find_DoesNotFilterByStatus()
+    {
+        string? requestBody = null;
+        factory
+            .WireMockServer.Given(
+                SoapUtilities.CreateSoapRequestInterceptor(
+                    FindDocomCertificateSoapAction,
+                    "/*[local-name() = 'FindDocomCertificateRequest']"
+                )
+            )
+            .RespondWith(
+                SoapUtilities.CaptureRequestAndRespond(
+                    "Api.Tests.Samples.DOCOM.FindDocomCertificateResponse.xml",
+                    body => requestBody = body
+                )
+            );
+
+        var client = await factory.CreateClientForPrincipalAsync("test-docom-reader");
+        var response = await client.FindDocomUpdates(
+            new DateTime(2002, 10, 28, 0, 0, 0, DateTimeKind.Utc),
+            new DateTime(2026, 10, 28, 0, 0, 0, DateTimeKind.Utc),
+            10,
+            0,
+            TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        Assert.Empty(SoapUtilities.StatusCodesInEnvelope(requestBody!));
+    }
+
+    [Fact]
+    public async Task Find_WhenOffsetIsLessThanZero_ReturnsBadRequest()
+    {
+        var client = await factory.CreateClientForPrincipalAsync("test-docom-reader");
+
+        var response = await client.FindDocomUpdates(
+            new DateTimeOffset(2002, 10, 28, 0, 0, 0, TimeSpan.Zero),
+            new DateTime(2026, 10, 28, 0, 0, 0, DateTimeKind.Utc),
+            10,
+            -1,
+            TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.ContentHeaders?.ContentType?.MediaType);
+        await Verify((response.Error as ValidationApiException)?.Content);
+    }
+
+    [Fact]
+    public async Task Find_WhenValidRequest_AndNoOptionalParameters_ReturnsOk()
+    {
+        factory
+            .WireMockServer.Given(
+                SoapUtilities.CreateSoapRequestInterceptor(
+                    FindDocomCertificateSoapAction,
+                    "/*[local-name() = 'FindDocomCertificateRequest']"
+                )
+            )
+            .RespondWith(
+                Response
+                    .Create()
+                    .WithCallback(async _ =>
+                        await SoapUtilities.CreateResponseFromResource(
+                            HttpStatusCode.OK,
+                            "Api.Tests.Samples.DOCOM.FindDocomCertificateResponse.xml"
+                        )
+                    )
+            );
+
+        var client = await factory.CreateClientForPrincipalAsync("test-docom-reader");
+        var response = await client.FindDocomUpdates(
+            new DateTime(2002, 10, 28, 0, 0, 0, DateTimeKind.Utc),
+            new DateTime(2026, 10, 28, 0, 0, 0, DateTimeKind.Utc),
+            10,
+            0,
+            TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(
+            MediaTypeAttribute.For<DefraUNVTDDOCOMSummaryProfile>(),
+            response.ContentHeaders?.ContentType?.MediaType
+        );
+        await Verify(response.Content);
+    }
+
+    [Fact]
+    public async Task Find_WhenTracesCommunicationFails_ReturnsBadGateway()
+    {
+        factory
+            .WireMockServer.Given(
+                SoapUtilities.CreateSoapRequestInterceptor(
+                    FindDocomCertificateSoapAction,
+                    "/*[local-name() = 'FindDocomCertificateRequest']"
+                        + "/*[local-name() = 'UpdateDateTimeRange']"
+                        + "/*[local-name() = 'From' and contains(text(), '1999')]"
+                )
+            )
+            .RespondWith(
+                Response
+                    .Create()
+                    .WithStatusCode((int)HttpStatusCode.BadGateway)
+                    .WithHeader("Content-Type", "text/plain; charset=utf-8")
+                    .WithBody("upstream failed")
+            );
+
+        var client = await factory.CreateClientForPrincipalAsync("test-docom-reader");
+        var response = await client.FindDocomUpdates(
+            new DateTime(1999, 10, 28, 0, 0, 0, DateTimeKind.Utc),
+            new DateTime(2026, 10, 28, 0, 0, 0, DateTimeKind.Utc),
+            10,
+            0,
+            TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
         Assert.Equal("application/problem+json", response.ContentHeaders?.ContentType?.MediaType);
     }
 }

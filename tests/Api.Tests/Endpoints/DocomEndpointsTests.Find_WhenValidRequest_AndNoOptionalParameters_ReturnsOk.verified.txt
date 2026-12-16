@@ -1,0 +1,21 @@
+﻿{
+  Items: [
+    {
+      Id: DOCOM.GB.2026.0000123,
+      Origin: GB,
+      Destination: XI,
+      Created: DateTimeOffset_1,
+      Updated: DateTimeOffset_1
+    },
+    {
+      Id: DOCOM.GB.2026.0000124,
+      Origin: BE,
+      Destination: GB,
+      Created: DateTimeOffset_2,
+      Updated: DateTimeOffset_2
+    }
+  ],
+  Offset: 5,
+  PageSize: 5,
+  HasMore: false
+}

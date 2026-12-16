@@ -1362,6 +1362,132 @@ A failed download has status Failed and a failure with its code, reason and whet
         }
       }
     },
+    /certificates/docoms: {
+      get: {
+        tags: [
+          DocomEndpoints
+        ],
+        summary: Search DOCOM certificates updated in a time window.,
+        description: Returns a paged summary of DOCOM certificates updated between updatedFrom and updatedBefore (both UTC). Paginate with offset and pageSize; hasMore indicates whether there are more pages to follow. Certificates of every status are returned, including drafts (statusCode 47), which cannot be fetched individually.,
+        operationId: FindDocoms,
+        parameters: [
+          {
+            name: pageSize,
+            in: query,
+            description: Number of summary records to return per page, between 10 and 200.,
+            schema: {
+              maximum: 200,
+              minimum: 10,
+              type: integer,
+              format: int32,
+              default: 10
+            }
+          },
+          {
+            name: offset,
+            in: query,
+            description: Number of records to skip before this page.,
+            schema: {
+              maximum: 9990,
+              minimum: 0,
+              type: integer,
+              format: int32,
+              default: 0
+            }
+          },
+          {
+            name: updatedFrom,
+            in: query,
+            description: Inclusive start of the update window, as a UTC timestamp.,
+            schema: {
+              type: string,
+              format: date-time
+            }
+          },
+          {
+            name: updatedBefore,
+            in: query,
+            description: Exclusive end of the update window, as a UTC timestamp.,
+            schema: {
+              type: string,
+              format: date-time
+            }
+          },
+          {
+            name: Accept-Language,
+            in: header,
+            description: Preferred language for returned names, as a BCP 47 language tag. Defaults to en when absent or not recognised.,
+            schema: {
+              type: string,
+              description: Preferred language for returned names, as a BCP 47 language tag. Defaults to en.,
+              default: en
+            }
+          }
+        ],
+        responses: {
+          200: {
+            description: OK,
+            content: {
+              application/vnd.defra.trade.docom.summary.v1+json: {
+                schema: {
+                  $ref: #/components/schemas/DefraUNVTDDOCOMSummaryProfile
+                }
+              }
+            }
+          },
+          400: {
+            description: Bad Request,
+            content: {
+              application/problem+json: {
+                schema: {
+                  $ref: #/components/schemas/HttpValidationProblemDetails
+                }
+              }
+            }
+          },
+          401: {
+            description: Unauthorized,
+            content: {
+              application/problem+json: {
+                schema: {
+                  $ref: #/components/schemas/ProblemDetails
+                }
+              }
+            }
+          },
+          403: {
+            description: Forbidden,
+            content: {
+              application/problem+json: {
+                schema: {
+                  $ref: #/components/schemas/ProblemDetails
+                }
+              }
+            }
+          },
+          500: {
+            description: Internal Server Error,
+            content: {
+              application/problem+json: {
+                schema: {
+                  $ref: #/components/schemas/ProblemDetails
+                }
+              }
+            }
+          },
+          502: {
+            description: Bad Gateway,
+            content: {
+              application/problem+json: {
+                schema: {
+                  $ref: #/components/schemas/ProblemDetails
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     /certificates/intras/{id}: {
       get: {
         tags: [
@@ -2903,6 +3029,65 @@ A failed download has status Failed and a failure with its code, reason and whet
             },
             description: Part III follow-up records in the order TRACES returned them (TRACES DocomFollowUp). TRACES appends one record per follow-up action over the certificate's life, each carrying redispatch details, control outcomes, or both. Absent until the first follow-up is recorded.,
             nullable: true
+          }
+        },
+        additionalProperties: false
+      },
+      DefraUNVTDDOCOMSummaryProfile: {
+        required: [
+          hasMore,
+          items,
+          offset,
+          pageSize
+        ],
+        type: object,
+        properties: {
+          items: {
+            type: array,
+            items: {
+              $ref: #/components/schemas/DefraUNVTDDOCOMSummaryProfileItem
+            }
+          },
+          offset: {
+            type: integer,
+            format: int32
+          },
+          pageSize: {
+            type: integer,
+            format: int32
+          },
+          hasMore: {
+            type: boolean
+          }
+        },
+        additionalProperties: false
+      },
+      DefraUNVTDDOCOMSummaryProfileItem: {
+        required: [
+          created,
+          destination,
+          id,
+          origin,
+          updated
+        ],
+        type: object,
+        properties: {
+          id: {
+            type: string
+          },
+          origin: {
+            type: string
+          },
+          destination: {
+            type: string
+          },
+          created: {
+            type: string,
+            format: date-time
+          },
+          updated: {
+            type: string,
+            format: date-time
           }
         },
         additionalProperties: false
@@ -4570,7 +4755,7 @@ A failed download has status Failed and a failure with its code, reason and whet
     },
     {
       name: DocomEndpoints,
-      description: DOCOM certificates. Fetch a single certificate by its identifier.
+      description: DOCOM certificates. Fetch a single certificate by its identifier, or search by update window.
     },
     {
       name: IntraEndpoints,

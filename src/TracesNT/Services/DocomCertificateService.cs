@@ -51,5 +51,40 @@ namespace TracesNT.Services
                 throw new TracesCommunicationException("An error occurred calling the Traces web service", ex);
             }
         }
+
+        public async Task<FindDocomCertificateResponse> FindDocomCertificates(
+            DateTime after,
+            DateTime before,
+            int offset,
+            int pageSize,
+            string languageCode
+        )
+        {
+            var language = Enum.TryParse<ISO2AlphaLanguageCodeContentType>(languageCode, out var parsed)
+                ? parsed
+                : ISO2AlphaLanguageCodeContentType.en;
+
+            try
+            {
+                var response = await docomCertificatePort.findDocomCertificateAsync(
+                    new SecurityHeaderType(),
+                    _credentials.WebServiceClientId,
+                    language,
+                    [],
+                    new FindDocomCertificateRequestType
+                    {
+                        offset = offset,
+                        pageSize = pageSize,
+                        UpdateDateTimeRange = new DateTimeRange() { From = after, To = before },
+                    }
+                );
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                throw new TracesCommunicationException("An error occurred calling the Traces web service", ex);
+            }
+        }
     }
 }

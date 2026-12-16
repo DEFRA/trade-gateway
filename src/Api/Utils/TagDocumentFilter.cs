@@ -24,7 +24,8 @@ internal sealed class TagDocumentFilter : IDocumentFilter
             new()
             {
                 Name = "DocomEndpoints",
-                Description = "DOCOM certificates. Fetch a single certificate by its identifier.",
+                Description =
+                    "DOCOM certificates. Fetch a single certificate by its identifier, or search by update window.",
             },
             new()
             {
