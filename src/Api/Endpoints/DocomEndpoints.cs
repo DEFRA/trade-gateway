@@ -1,5 +1,6 @@
 using Api.Contract;
 using Api.Mapping;
+using Api.Models;
 using Api.Utils.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -22,6 +23,22 @@ public static class DocomEndpoints
             .Produces<DefraUNVTDDOCOMProfile>(200, MediaTypeAttribute.For<DefraUNVTDDOCOMProfile>())
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status500InternalServerError)
+            .ProducesProblem(StatusCodes.Status502BadGateway);
+
+        app.MapGet("certificates/docoms", Find)
+            .WithName("FindDocoms")
+            .WithSummary("Search DOCOM certificates updated in a time window.")
+            .WithDescription(
+                "Returns a paged summary of DOCOM certificates updated between updatedFrom and "
+                    + "updatedBefore (both UTC). Paginate with offset and pageSize; hasMore indicates "
+                    + "whether there are more pages to follow. Draft certificates (statusCode 47) "
+                    + "are excluded by the upstream query."
+            )
+            .Produces<DefraUNVTDDOCOMSummaryProfile>(200, MediaTypeAttribute.For<DefraUNVTDDOCOMSummaryProfile>())
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status500InternalServerError)
             .ProducesProblem(StatusCodes.Status502BadGateway);
@@ -53,6 +70,26 @@ public static class DocomEndpoints
         return Results.Json(
             DocomMapper.Map(certificate, context),
             contentType: MediaTypeAttribute.For<DefraUNVTDDOCOMProfile>()
+        );
+    }
+
+    /// <param name="query">Update window and paging options; see the query parameters.</param>
+    /// <param name="docomCertificateService">Reads the certificates from TracesNT.</param>
+    private static async Task<IResult> Find(
+        [AsParameters] FindCertificatesRequest query,
+        [FromServices] IDocomCertificateService docomCertificateService
+    )
+    {
+        var certificates = await docomCertificateService.FindDocomCertificates(
+            query.UpdatedFrom!.Value.UtcDateTime,
+            query.UpdatedBefore!.Value.UtcDateTime,
+            query.Offset!.Value,
+            query.PageSize!.Value,
+            query.AcceptLanguage!
+        );
+        return Results.Json(
+            DocomMapper.Map(certificates.FindDocomCertificateResponse1),
+            contentType: MediaTypeAttribute.For<DefraUNVTDDOCOMSummaryProfile>()
         );
     }
 
