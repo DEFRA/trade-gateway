@@ -206,7 +206,7 @@ public class DocomEndpointsTests(TradeGatewayWebApplicationFactory factory)
     }
 
     [Fact]
-    public async Task Find_AsksTracesForTheNonDraftStatusesOnly()
+    public async Task Find_DoesNotFilterByStatus()
     {
         string? requestBody = null;
         factory
@@ -234,10 +234,7 @@ public class DocomEndpointsTests(TradeGatewayWebApplicationFactory factory)
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        Assert.Equal(
-            ["1", "35", "41", "42", "44", "55", "64", "68", "70", "97", "99", "122", "124", "146"],
-            SoapUtilities.StatusCodesInEnvelope(requestBody!)
-        );
+        Assert.Empty(SoapUtilities.StatusCodesInEnvelope(requestBody!));
     }
 
     [Fact]

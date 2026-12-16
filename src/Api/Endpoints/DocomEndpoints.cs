@@ -33,8 +33,8 @@ public static class DocomEndpoints
             .WithDescription(
                 "Returns a paged summary of DOCOM certificates updated between updatedFrom and "
                     + "updatedBefore (both UTC). Paginate with offset and pageSize; hasMore indicates "
-                    + "whether there are more pages to follow. Draft certificates (statusCode 47) "
-                    + "are excluded by the upstream query."
+                    + "whether there are more pages to follow. Certificates of every status are "
+                    + "returned, including drafts (statusCode 47), which cannot be fetched individually."
             )
             .Produces<DefraUNVTDDOCOMSummaryProfile>(200, MediaTypeAttribute.For<DefraUNVTDDOCOMSummaryProfile>())
             .ProducesValidationProblem()

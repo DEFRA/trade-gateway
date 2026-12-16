@@ -1368,7 +1368,7 @@ A failed download has status Failed and a failure with its code, reason and whet
           DocomEndpoints
         ],
         summary: Search DOCOM certificates updated in a time window.,
-        description: Returns a paged summary of DOCOM certificates updated between updatedFrom and updatedBefore (both UTC). Paginate with offset and pageSize; hasMore indicates whether there are more pages to follow. Draft certificates (statusCode 47) are excluded by the upstream query.,
+        description: Returns a paged summary of DOCOM certificates updated between updatedFrom and updatedBefore (both UTC). Paginate with offset and pageSize; hasMore indicates whether there are more pages to follow. Certificates of every status are returned, including drafts (statusCode 47), which cannot be fetched individually.,
         operationId: FindDocoms,
         parameters: [
           {
