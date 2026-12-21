@@ -28,8 +28,8 @@ public partial record ReferencedDocument
     public DateOnly? IssueDateTime { get; init; }
 
     [JsonPropertyName("attachmentBinaryObject")]
-    [Description("Attachment for the referenced document, carried by reference: a link to the stored file (`uri`) with `filename` and `mimeCode` alongside. File content is never embedded.")]
-    public AttachmentBinaryObject? AttachmentBinaryObject { get; init; }
+    [Description("Attachments for the referenced document, each carried by reference: a link to the stored file (`uri`) with `filename` and `mimeCode` alongside. File content is never embedded. A TRACES referenced document can carry more than one attachment.")]
+    public List<AttachmentBinaryObject>? AttachmentBinaryObject { get; init; }
 
     [JsonPropertyName("information")]
     public List<string>? Information { get; init; }

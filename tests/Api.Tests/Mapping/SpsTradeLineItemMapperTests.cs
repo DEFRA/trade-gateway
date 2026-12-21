@@ -168,6 +168,35 @@ public class SpsTradeLineItemMapperTests
         result.ApplicableClassification.Should().BeNull();
         result.PhysicalReferencedLogisticsPackage.Should().BeNull();
         result.AdditionalInformationNote.Should().BeNull();
+        result.ReferenceDocument.Should().BeNull();
+    }
+
+    [Fact]
+    public void Map_ReferenceDocument_MapsAttachmentsWithGatewayUri()
+    {
+        var context = new MappingContext("en", documentId => $"/certificates/cheds/CHED-1/attachments/{documentId}");
+        var source = new SPSTradeLineItemType
+        {
+            ReferenceSPSReferencedDocument =
+            [
+                new SPSReferencedDocumentType
+                {
+                    ID = new IDType { Value = "LAB-1" },
+                    AttachmentBinaryObject =
+                    [
+                        new BinaryObjectType { uri = "uri:documentid:2004", filename = "lab-report.pdf" },
+                    ],
+                },
+            ],
+        };
+
+        var document = SpsTradeLineItemMapper.Map(source, context).ReferenceDocument.Should().ContainSingle().Subject;
+
+        document.Identifier.Should().Be("LAB-1");
+        var attachment = document.AttachmentBinaryObject.Should().ContainSingle().Subject;
+        attachment.Uri.Should().Be("/certificates/cheds/CHED-1/attachments/2004");
+        attachment.DocumentId.Should().Be("2004");
+        attachment.Filename.Should().Be("lab-report.pdf");
     }
 
     [Fact]

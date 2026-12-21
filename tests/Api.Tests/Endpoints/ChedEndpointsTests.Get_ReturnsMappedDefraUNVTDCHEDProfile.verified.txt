@@ -76,7 +76,14 @@ DAERA Plant Health Inspection Branch
         TypeCode: 636,
         UrlId: https://traces-codelists.ec.europa.eu/1001,
         RelationshipTypeCode: CAW,
-        Identifier: CHEDA.XI.2026.0000063
+        Identifier: CHEDA.XI.2026.0000063,
+        AttachmentBinaryObject: [
+          {
+            Format: url,
+            MimeCode: text/url,
+            Uri: https://webgate.acceptance.ec.europa.eu/tracesnt/certificate/ched/CHEDA.XI.2026.0000063
+          }
+        ]
       },
       {
         TypeCode: 521,

@@ -189,8 +189,27 @@ This document describes how SOAP types from the TracesNT service are mapped to t
 | `typeCode` | `TypeCode.Value` | e.g. `"856"` |
 | `relationshipTypeCode` | `RelationshipTypeCode.Value` | e.g. `"CAW"` |
 | `identifier` | `ID.Value` | |
-| `attachmentBinaryObject` | `null` | binary blobs deferred |
+| `attachmentBinaryObject` | `AttachmentBinaryObject[]` | one entry per attachment, in source order; see [AttachmentBinaryObject](#attachmentbinaryobject--binaryobjecttype); omitted if empty |
 | `information` | `[Information.Value]` | single value wrapped in list; omitted if absent |
+
+---
+
+### `AttachmentBinaryObject` ← `BinaryObjectType`
+
+Attachments are carried by reference; the file content is never embedded.
+
+| Target field | Source path | Notes |
+|---|---|---|
+| `format` | `@format` | e.g. `"url"` |
+| `mimeCode` | `@mimeCode` | e.g. `"text/url"`; TRACES does not send it for stored files |
+| `uri` | `@uri` | see below |
+| `documentId` | `@uri` | the `{documentId}` of a `uri:documentid:{documentId}` uri; omitted for plain links |
+| `filename` | `@filename` | |
+
+**`uri`:**
+
+- **A stored TRACES file** (`uri:documentid:817708`) is never exposed by its TRACES reference. On a CHED it becomes this gateway's attachment endpoint, `/certificates/cheds/{chedId}/attachments/{documentId}`. INTRA and DOCOM have no attachment endpoint, so their stored files carry `documentId` and `filename` but no `uri`.
+- **A plain link**, such as the TRACES certificate page (`format="url"`), is passed through as it is.
 
 ---
 
@@ -217,6 +236,7 @@ This document describes how SOAP types from the TracesNT service are mapped to t
 | `appliedProcess` | `AppliedSPSProcess[]` | see [AppliedProcess](#appliedprocess--spsprocesstype); omitted if empty |
 | `applicableClassification` | `ApplicableSPSClassification[]` | see [ApplicableClassification](#applicableclassification--spsclassificationtype); omitted if empty |
 | `physicalReferencedLogisticsPackage` | `PhysicalSPSPackage[]` | see [LogisticsPackage](#logisticspackage--spspackagetype); omitted if empty |
+| `referenceDocument` | `ReferenceSPSReferencedDocument[]` | line-level documents and their attachments (e.g. laboratory reports); see [ReferencedDocument](#referenceddocument--spsreferenceddocumenttype); omitted if empty |
 
 ---
 
