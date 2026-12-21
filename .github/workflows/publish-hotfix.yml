@@ -23,7 +23,7 @@ jobs:
         with:
           fetch-depth: 0 # Depth 0 required for branch-based versioning
       - name: Publish Hot Fix
-        uses: DEFRA/cdp-build-action/build-hotfix@10141cebedff360cd6a088f647f7e8be52e20f53
+        uses: DEFRA/cdp-build-action/build-hotfix@acbafdc322870cff64b610e33800df7e269ba2c7
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
     ## SonarCloud
