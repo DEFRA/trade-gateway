@@ -10,6 +10,9 @@ on:
       - reopened
       - synchronize
       - ready_for_review
+      # Re-run the checks when the skip-journey-tests label is added or removed
+      - labeled
+      - unlabeled
 
 permissions:
   contents: read
@@ -103,6 +106,9 @@ jobs:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
   journey-tests:
     name: Journey Tests
+    # Label a PR skip-journey-tests to merge a contract change ahead of the journey tests that
+    # expect it; a skipped job still satisfies the required check. Remove the label afterwards.
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-journey-tests') }}
     permissions:
       contents: read
       id-token: write

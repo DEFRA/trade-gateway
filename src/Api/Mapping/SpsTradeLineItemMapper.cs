@@ -21,6 +21,7 @@ internal static class SpsTradeLineItemMapper
             ApplicableClassification = SpsClassificationMapper.MapList(source.ApplicableSPSClassification, context),
             PhysicalReferencedLogisticsPackage = SpsPackageMapper.MapList(source.PhysicalSPSPackage),
             AdditionalInformationNote = SpsNoteMapper.MapList(source.AdditionalInformationSPSNote).NullIfEmpty(),
+            ReferenceDocument = SpsReferencedDocumentMapper.MapList(source.ReferenceSPSReferencedDocument, context),
         };
 
     internal static List<TradeLineItem>? MapList(SPSTradeLineItemType[]? source, MappingContext context) =>

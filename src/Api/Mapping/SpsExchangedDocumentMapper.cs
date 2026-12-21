@@ -19,10 +19,7 @@ internal static class SpsExchangedDocumentMapper
             IssueDateTime = SpsDateTimeMapper.Map(source.IssueDateTime),
             RevisionDateTime = includedNote.GetLatestLastUpdateDateTime(),
             IncludedNote = includedNote,
-            ReferenceDocument = source
-                .ReferenceSPSReferencedDocument?.Select(SpsReferencedDocumentMapper.Map)
-                .ToList()
-                .NullIfEmpty(),
+            ReferenceDocument = SpsReferencedDocumentMapper.MapList(source.ReferenceSPSReferencedDocument, context),
             FirstSignatoryAuthentication = SpsAuthenticationMapper.MapByCode(
                 source.SignatorySPSAuthentication,
                 GovernmentActionCode.Inspection,

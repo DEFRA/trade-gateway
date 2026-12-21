@@ -277,8 +277,11 @@
           "description": "Issue date of the referenced document (ISO 8601 YYYY-MM-DD)."
         },
         "attachmentBinaryObject": {
-          "$ref": "#/$defs/AttachmentBinaryObject",
-          "description": "Attachment for the referenced document, carried by reference: a link to the stored file (`uri`) with `filename` and `mimeCode` alongside. File content is never embedded."
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AttachmentBinaryObject"
+          },
+          "description": "Attachments for the referenced document, each carried by reference: a link to the stored file (`uri`) with `filename` and `mimeCode` alongside. File content is never embedded. A TRACES referenced document can carry more than one attachment."
         },
         "information": {
           "type": "array",
@@ -299,6 +302,10 @@
         },
         "uri": {
           "type": "string"
+        },
+        "documentId": {
+          "type": "string",
+          "description": "Source system's identifier for the attached file (TRACES `uri:documentid:{documentId}`). Absent for attachments that are plain links."
         },
         "filename": {
           "type": "string",
@@ -647,6 +654,13 @@
           "type": "array",
           "items": { "$ref": "#/$defs/IncludedNote" },
           "description": "Per-line annotation notes. Each entry carries a coded subject and one or more content values; consumers narrow the permitted subject codes in their profile."
+        },
+        "referenceDocument": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReferencedDocument"
+          },
+          "description": "Documents referenced by this line, such as laboratory reports, with their attachments (TRACES line-level `ReferenceSPSReferencedDocument`)."
         }
       }
     },

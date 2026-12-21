@@ -1,3 +1,4 @@
+using System.Globalization;
 using Api.Attachments;
 using Api.Contract;
 using Api.Mapping;
@@ -96,7 +97,7 @@ public static class ChedEndpoints
     )
     {
         var languageCode = AcceptLanguageParser.GetPrimaryLanguageCode(acceptLanguage);
-        var context = new MappingContext(languageCode);
+        var context = new MappingContext(languageCode, documentId => AttachmentUrl(id, documentId));
         var certificate = await chedCertificateService.GetChedCertificate(id, languageCode);
         if (certificate?.SPSCertificate == null)
             return ChedNotFound(id);
@@ -196,7 +197,10 @@ public static class ChedEndpoints
     }
 
     private static string DownloadUrl(ChedAttachmentEntity record) =>
-        $"/certificates/cheds/{Uri.EscapeDataString(record.ChedId)}/attachments/{record.AttachmentId}/download";
+        $"{AttachmentUrl(record.ChedId, record.AttachmentId.ToString(CultureInfo.InvariantCulture))}/download";
+
+    private static string AttachmentUrl(string chedId, string documentId) =>
+        $"/certificates/cheds/{Uri.EscapeDataString(chedId)}/attachments/{Uri.EscapeDataString(documentId)}";
 
     private static async Task<IResult> Find(
         [AsParameters] FindCertificatesRequest query,

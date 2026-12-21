@@ -41,13 +41,26 @@
         TypeCode: 332,
         UrlId: https://traces-codelists.ec.europa.eu/1001,
         RelationshipTypeCode: CAW,
-        Identifier: DOCOM.GB.2026.0000123
+        Identifier: DOCOM.GB.2026.0000123,
+        AttachmentBinaryObject: [
+          {
+            Format: url,
+            MimeCode: text/url,
+            Uri: https://webgate.acceptance.ec.europa.eu/tracesnt/certificate/docom/DOCOM.GB.2026.0000123
+          }
+        ]
       },
       {
         TypeCode: 784,
         UrlId: https://traces-codelists.ec.europa.eu/1001,
         RelationshipTypeCode: ZZZ,
-        Identifier: wer
+        Identifier: wer,
+        AttachmentBinaryObject: [
+          {
+            DocumentId: 774766,
+            Filename: blank.pdf
+          }
+        ]
       }
     ],
     FirstSignatoryAuthentication: {

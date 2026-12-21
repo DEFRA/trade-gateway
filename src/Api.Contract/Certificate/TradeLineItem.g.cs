@@ -52,4 +52,8 @@ public partial record TradeLineItem
     [JsonPropertyName("additionalInformationNote")]
     [Description("Per-line annotation notes. Each entry carries a coded subject and one or more content values; consumers narrow the permitted subject codes in their profile.")]
     public List<IncludedNote>? AdditionalInformationNote { get; init; }
+
+    [JsonPropertyName("referenceDocument")]
+    [Description("Documents referenced by this line, such as laboratory reports, with their attachments (TRACES line-level `ReferenceSPSReferencedDocument`).")]
+    public List<ReferencedDocument>? ReferenceDocument { get; init; }
 }
