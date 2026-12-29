@@ -17,6 +17,10 @@ permissions:
 jobs:
   pr-validator:
     name: Run Pull Request Checks
+    permissions:
+      pull-requests: write
+      id-token: write
+      packages: write
     uses: DEFRA/trade-imports-common/.github/workflows/trade-imports-check-pull-request.yml@cdms-1858-common-workflows #Update to main once Common PR merged
     with:
       app-name: 'trade-gateway'
@@ -25,6 +29,11 @@ jobs:
     secrets: inherit
   sonarcloud-scan:
     name: SonarCloud Scan
+    permissions:
+      id-token: write
+      pull-requests: write
+      contents: read
+      packages: read
     uses: DEFRA/trade-imports-common/.github/workflows/trade-imports-sonarcloud.yml@cdms-1858-common-workflows #Update to main once Common PR merged
     with:
       sonar-project-key: DEFRA_trade-gateway
