@@ -16,55 +16,26 @@ jobs:
   build:
     if: github.run_number != 1
     name: CDP-build-workflow
-    runs-on: ubuntu-latest
     permissions:
       id-token: write
       contents: write
-      pull-requests: write      
+      pull-requests: write
       packages: write
-    env:
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    steps:
-      - name: Check out code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v6
-      - name: Test
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 #v5
-        with:
-          dotnet-version: |
-            10.0
-      - name: Update NuGet.config
-        run: |
-          dotnet nuget remove source defra
-          dotnet nuget add source --username USERNAME --password $GITHUB_TOKEN --store-password-in-clear-text --name defra "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" --configfile NuGet.config
-      - name: Run unit tests
-        run: |
-          dotnet test --filter "Category!=IntegrationTests"
-      - name: Run integration tests
-        run: |
-          docker compose up -d --build
-          dotnet test --filter "Category=IntegrationTests"
-      - name: Build and Publish
-        uses: DEFRA/cdp-build-action/build@4ab1468825e6361dc8503863359ca38d7234153d
-        with:
-          github-token: "${{ env.GITHUB_TOKEN }}"
-      - name: Pack NuGets
-        run: |
-          echo "Building a stable release package"
-          dotnet pack --configuration Release -o ./nupkg
-      - name: Publish NuGets
-        run: |
-          dotnet nuget push ./nupkg/*.nupkg \
-            --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" \
-            --api-key "$GITHUB_TOKEN" \
-            --skip-duplicate
+    uses: DEFRA/trade-imports-common/.github/workflows/trade-imports-publish.yml@cdms-1858-common-workflows #Update to main once Common PR merged
+    with:
+      publish-nuget-packages: true
+    secrets: inherit
   sonarcloud-scan:
-    name: CDP SonarCloud Scan
+    name: SonarCloud Scan
     permissions:
       id-token: write
       pull-requests: write
       contents: read
       packages: read
-    uses: ./.github/workflows/sonarcloud.yml
+    uses: DEFRA/trade-imports-common/.github/workflows/trade-imports-sonarcloud.yml@cdms-1858-common-workflows #Update to main once Common PR merged
+    with:
+      sonar-project-key: DEFRA_trade-gateway
+      test-projects: Api.Tests Api.Client.Tests TracesNT.Tests
+      use-defra-nuget: true
     needs: build
-    secrets:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    secrets: inherit
